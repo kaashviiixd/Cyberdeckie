@@ -64,20 +64,18 @@ void drawAuraScreen(int frame) {
 }
 #include "aura_star_background.h"
 
-void drawHomeScreen() {
+void drawHomeScreen(const char* timeText) {
 
-    // Draw background
+    // Restore background
     tft.drawRGBBitmap(
         0, 0,
         auraStarBackground,
         240, 240
     );
 
-    // Draw white clock
+    // White digital clock
     tft.setTextColor(WHITE);
     tft.setTextSize(3);
-
-    const char* timeText = "08:45";
 
     int16_t x1, y1;
     uint16_t w, h;

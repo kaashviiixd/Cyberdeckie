@@ -9,5 +9,5 @@ void heart(int x, int y, uint16_t c);
 void star(int x, int y, uint16_t c);
 void drawPet(int y, bool blink);
 void drawAuraScreen(int frame);
-void drawHomeScreen();
+void drawHomeScreen(const char* timeText);
 #endif
