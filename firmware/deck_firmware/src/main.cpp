@@ -11,6 +11,12 @@
 Adafruit_GC9A01A tft(TFT_CS, TFT_DC, TFT_RST);
 
 char lastDisplayedTime[6] = "";
+char lastDisplayedSeconds[3] = "";
+
+unsigned long lastWiFiAttempt = 0;
+bool timeSynced = false;
+
+const unsigned long WIFI_RETRY_INTERVAL = 10000;
 
 void initDisplay() {
 
@@ -28,23 +34,9 @@ void connectWiFi() {
     WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
-    Serial.print("Connecting to WiFi");
+    lastWiFiAttempt = millis();
 
-    unsigned long startTime = millis();
-
-    while (WiFi.status() != WL_CONNECTED &&
-           millis() - startTime < 15000) {
-
-        delay(300);
-        Serial.print(".");
-    }
-
-    if (WiFi.status() == WL_CONNECTED) {
-        Serial.println("\nWiFi connected!");
-        Serial.println(WiFi.localIP());
-    } else {
-        Serial.println("\nWiFi connection failed!");
-    }
+    Serial.println("WiFi connection started.");
 }
 
 void setup() {
@@ -53,29 +45,51 @@ void setup() {
 
     initDisplay();
 
-    drawHomeScreen("--:--");
+    drawHomeScreen();
+    updateClock("--:--", "--");
 
     connectWiFi();
 
-    // Indian Standard Time: UTC + 5 hours 30 minutes
+    // Indian Standard Time: UTC + 5:30
     configTime(
         19800,
         0,
         "pool.ntp.org",
         "time.google.com"
     );
-
-    Serial.println("Waiting for time synchronisation...");
 }
 
 void loop() {
 
-    struct tm timeInfo;
+    unsigned long now = millis();
 
-    if (WiFi.status() == WL_CONNECTED &&
-        getLocalTime(&timeInfo, 50)) {
+    // Retry WiFi periodically
+    if (WiFi.status() != WL_CONNECTED &&
+        now - lastWiFiAttempt >= WIFI_RETRY_INTERVAL) {
+
+        Serial.println("Retrying WiFi...");
+        WiFi.reconnect();
+
+        lastWiFiAttempt = now;
+    }
+
+    // Check system time
+    time_t currentEpoch = time(nullptr);
+
+    // Ignore time until it has been synchronised
+    if (currentEpoch > 1700000000) {
+
+        if (!timeSynced) {
+            timeSynced = true;
+            Serial.println("Time synchronised!");
+        }
+
+        struct tm timeInfo;
+
+        localtime_r(&currentEpoch, &timeInfo);
 
         char currentTime[6];
+        char currentSeconds[3];
 
         strftime(
             currentTime,
@@ -84,17 +98,23 @@ void loop() {
             &timeInfo
         );
 
-        // Update display only when minute changes
-        if (strcmp(currentTime, lastDisplayedTime) != 0) {
+        strftime(
+            currentSeconds,
+            sizeof(currentSeconds),
+            "%S",
+            &timeInfo
+        );
 
-            drawHomeScreen(currentTime);
+        // Update only when displayed values change
+        if (strcmp(currentTime, lastDisplayedTime) != 0 ||
+            strcmp(currentSeconds, lastDisplayedSeconds) != 0) {
+
+            updateClock(currentTime, currentSeconds);
 
             strcpy(lastDisplayedTime, currentTime);
-
-            Serial.print("Current time: ");
-            Serial.println(currentTime);
+            strcpy(lastDisplayedSeconds, currentSeconds);
         }
     }
 
-    delay(200);
+    delay(100);
 }
