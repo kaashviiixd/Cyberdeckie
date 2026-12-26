@@ -1,0 +1,32 @@
+
+{
+  "manifest_version": 3,
+  "name": "AURA LeetCode Detector",
+  "version": "1.0.0",
+  "description": "Detects open LeetCode tabs and syncs their status with AURA.",
+
+  "permissions": [
+    "tabs",
+    "alarms"
+  ],
+
+  "host_permissions": [
+    "http://172.20.10.11/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/*",
+        "https://www.leetcode.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
+

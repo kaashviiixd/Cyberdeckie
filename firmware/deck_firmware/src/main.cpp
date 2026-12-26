@@ -4,6 +4,9 @@
 #include <time.h>
 #include <WebServer.h>
 
+#include "leetcode_receiver.h"
+#include "leetcode_ui.h"
+#include "display_manager.h"
 #include "spotify_ui.h"
 #include "spotify_reciever.h"
 #include "spotify_auth.h"
@@ -49,19 +52,24 @@ void connectWiFi() {
 }
 
 void startWebServer() {
+    Serial.println("Starting AURA web server...");
 
     auraWebBegin(server, drawWallpaper, uiCurrentWallpaperId());
+    Serial.println("AURA web initialized.");
 
     spotifyReceiverBegin(server);
+    Serial.println("Spotify receiver initialized.");
+
+    leetcodeReceiverBegin(server);
+    Serial.println("LeetCode receiver initialized.");
+
     spotifyManagerBegin();
+    Serial.println("Spotify manager initialized.");
 
     server.begin();
-
     serverStarted = true;
 
-    Serial.println("AURA Studio server started!");
-    Serial.println("Spotify receiver ready!");
-
+    Serial.println("AURA server started!");
     Serial.print("Open: http://");
     Serial.println(WiFi.localIP());
 }
@@ -72,10 +80,13 @@ void setup() {
 
     Serial.println();
     Serial.println("AURA BOOTING...");
-
+    Serial.println("AURA BUILD TEST - DEC 27");
+    
     initDisplay();
 
     drawHomeScreen();
+    displayManagerBegin();
+    
     updateClock("--:--", "--");
 
     connectWiFi();
@@ -105,19 +116,14 @@ void loop() {
 
     spotifyAuthUpdate();
 
-spotifyGetStateIfChanged(spotifyDisplayState, spotifyDisplayRevision);
-spotifyUIUpdate(spotifyDisplayState);
+spotifyGetStateIfChanged(
+    spotifyDisplayState,
+    spotifyDisplayRevision
+);
 
-static bool wasSpotifyActive = false;
+displayManagerUpdate(spotifyDisplayState);
 
-bool isSpotifyActive = spotifyUIIsActive();
 
-if (wasSpotifyActive && !isSpotifyActive) {
-    lastDisplayedTime[0] = '\0';
-    lastDisplayedSeconds[0] = '\0';
-}
-
-wasSpotifyActive = isSpotifyActive;
     // Retry WiFi if disconnected
     if (WiFi.status() != WL_CONNECTED &&
         now - lastWiFiAttempt >= WIFI_RETRY_INTERVAL) {
@@ -146,7 +152,9 @@ wasSpotifyActive = isSpotifyActive;
     // Update clock when time is synchronised
     time_t currentEpoch = time(nullptr);
 
-    if (currentEpoch > 1700000000 && !spotifyUIIsActive()) {
+    if (currentEpoch > 1700000000 &&
+    !spotifyUIIsActive() &&
+    !leetcodeUIIsActive()) {
 
         if (!timeSynced) {
             timeSynced = true;
