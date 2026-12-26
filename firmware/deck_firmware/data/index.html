@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>AURA STUDIO</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home">aura <span>studio</span></a>
+    <div class="status" id="status" data-state="checking" role="status">
+      <i></i><span id="statusText">Looking for AURA…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- HOME + DEVICE PREVIEW -->
+    <section class="stage" id="home">
+      <div class="title">
+        <h1 id="currentName">STARLIGHT</h1>
+        <p id="currentNote"></p>
+      </div>
+
+      <div class="art">
+        <div class="form" aria-hidden="true"></div>
+        <div class="orbit" aria-hidden="true"></div>
+        <div class="device" role="img" aria-label="Preview of the round 240 by 240 display">
+          <div class="screen">
+            <div id="preview"></div>
+            <div class="dimmer" id="dimmer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="current">
+        <span id="syncNote">Preview only</span>
+        <span id="spotifyStatus">Spotify: checking</span>
+        <a class="spotify-link" id="spotifyLink" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+        <a class="button" href="#collection">Change wallpaper</a>
+      </div>
+    </section>
+
+    <div class="content">
+      <!-- WALLPAPER COLLECTION -->
+      <section id="collection">
+        <h2>Collection</h2>
+        <div class="grid" id="grid"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="settings" class="settings">
+        <h2>Appearance</h2>
+
+        <div class="row">
+          <div><label>Clock style</label><small>Preview only for now</small></div>
+          <div class="segmented" role="group" aria-label="Clock style">
+            <button type="button" data-clock="12">12h</button>
+            <button type="button" data-clock="24">24h</button>
+          </div>
+        </div>
+
+        <div class="row column">
+          <div class="between">
+            <label for="brightness">Brightness</label>
+            <output id="brightnessValue">100%</output>
+          </div>
+          <input type="range" id="brightness" min="10" max="100" value="100">
+          <small>Dims this preview only. The hardware is not changed.</small>
+        </div>
+
+        <div class="row">
+          <label for="wallpaperSelect">Wallpaper</label>
+          <select id="wallpaperSelect"></select>
+        </div>
+      </section>
+
+      <footer>Made for you</footer>
+    </div>
+  </main>
+
+  <button type="button" class="mini" id="mini" aria-label="Back to preview" hidden></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

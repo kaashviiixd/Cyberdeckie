@@ -8,4 +8,6 @@
 void drawHomeScreen();
 void updateClock(const char* timeText, const char* secondsText);
 
+bool drawWallpaper(const String& id);
+String uiCurrentWallpaperId();
 #endif
